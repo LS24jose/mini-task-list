@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Task List</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="task-app">
+      <h1>My Tasks</h1>
+
+      <form id="task-form" autocomplete="off">
+        <label class="sr-only" for="task-input">New task</label>
+        <input
+          id="task-input"
+          name="task"
+          type="text"
+          placeholder="What needs to be done?"
+          maxlength="200"
+          required
+        >
+        <button type="submit">Add</button>
+      </form>
+
+      <ul id="task-list" aria-live="polite"></ul>
+      <p id="empty-state">No tasks yet.</p>
+      <button id="clear-completed" type="button" disabled>Clear completed tasks</button>
+      <div class="task-counts" aria-label="Task summary">
+        <div class="task-count">
+          <strong id="total-count">0</strong>
+          <span>Total tasks</span>
+        </div>
+        <div class="task-count">
+          <strong id="completed-count">0</strong>
+          <span>Completed</span>
+        </div>
+        <div class="task-count">
+          <strong id="remaining-count">0</strong>
+          <span>Remaining</span>
+        </div>
+      </div>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
