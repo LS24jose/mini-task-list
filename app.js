@@ -10,6 +10,7 @@ const completedCount = document.querySelector("#completed-count");
 const remainingCount = document.querySelector("#remaining-count");
 
 let tasks = loadTasks();
+let editingTaskId = null;
 
 function loadTasks() {
   try {
@@ -46,17 +47,50 @@ function renderTasks() {
     toggle.checked = task.completed;
     toggle.setAttribute("aria-label", `Mark ${task.text} as ${task.completed ? "active" : "complete"}`);
 
-    const text = document.createElement("span");
-    text.className = "task-text";
-    text.textContent = task.text;
+    if (editingTaskId === task.id) {
+      const editInput = document.createElement("input");
+      editInput.className = "task-edit-input";
+      editInput.type = "text";
+      editInput.value = task.text;
+      editInput.maxLength = 200;
+      editInput.setAttribute("aria-label", `Edit ${task.text}`);
 
-    const deleteButton = document.createElement("button");
-    deleteButton.className = "delete-task";
-    deleteButton.type = "button";
-    deleteButton.textContent = "\u00d7";
-    deleteButton.setAttribute("aria-label", `Delete ${task.text}`);
+      const saveButton = document.createElement("button");
+      saveButton.className = "save-task";
+      saveButton.type = "button";
+      saveButton.textContent = "Save";
+      saveButton.setAttribute("aria-label", `Save ${task.text}`);
 
-    item.append(toggle, text, deleteButton);
+      const cancelButton = document.createElement("button");
+      cancelButton.className = "cancel-task";
+      cancelButton.type = "button";
+      cancelButton.textContent = "Cancel";
+
+      item.append(toggle, editInput, saveButton, cancelButton);
+      queueMicrotask(() => {
+        editInput.focus();
+        editInput.setSelectionRange(editInput.value.length, editInput.value.length);
+      });
+    } else {
+      const text = document.createElement("span");
+      text.className = "task-text";
+      text.textContent = task.text;
+
+      const editButton = document.createElement("button");
+      editButton.className = "edit-task";
+      editButton.type = "button";
+      editButton.textContent = "Edit";
+      editButton.setAttribute("aria-label", `Edit ${task.text}`);
+
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "delete-task";
+      deleteButton.type = "button";
+      deleteButton.textContent = "\u00d7";
+      deleteButton.setAttribute("aria-label", `Delete ${task.text}`);
+
+      item.append(toggle, text, editButton, deleteButton);
+    }
+
     taskList.append(item);
   });
 
@@ -100,6 +134,41 @@ taskList.addEventListener("change", (event) => {
 });
 
 taskList.addEventListener("click", (event) => {
+  const editButton = event.target.closest(".edit-task");
+  if (editButton) {
+    const item = editButton.closest(".task");
+    editingTaskId = item.dataset.id;
+    renderTasks();
+    return;
+  }
+
+  const cancelButton = event.target.closest(".cancel-task");
+  if (cancelButton) {
+    editingTaskId = null;
+    renderTasks();
+    return;
+  }
+
+  const saveButton = event.target.closest(".save-task");
+  if (saveButton) {
+    const item = saveButton.closest(".task");
+    const editInput = item.querySelector(".task-edit-input");
+    const text = editInput.value.trim();
+    if (!text) {
+      editInput.focus();
+      return;
+    }
+
+    const task = tasks.find((entry) => entry.id === item.dataset.id);
+    if (task) {
+      task.text = text;
+      saveTasks();
+    }
+    editingTaskId = null;
+    renderTasks();
+    return;
+  }
+
   const deleteButton = event.target.closest(".delete-task");
   if (!deleteButton) return;
 
@@ -107,6 +176,20 @@ taskList.addEventListener("click", (event) => {
   tasks = tasks.filter((task) => task.id !== item.dataset.id);
   saveTasks();
   renderTasks();
+});
+
+taskList.addEventListener("keydown", (event) => {
+  const editInput = event.target.closest(".task-edit-input");
+  if (!editInput) return;
+
+  if (event.key === "Enter") {
+    event.preventDefault();
+    editInput.closest(".task").querySelector(".save-task").click();
+  } else if (event.key === "Escape") {
+    event.preventDefault();
+    editingTaskId = null;
+    renderTasks();
+  }
 });
 
 clearCompletedButton.addEventListener("click", () => {

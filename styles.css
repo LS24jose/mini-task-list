@@ -103,6 +103,46 @@ button {
   text-decoration: line-through;
 }
 
+.task-edit-input {
+  min-width: 0;
+  flex: 1;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid #2563eb;
+  border-radius: 6px;
+  font: inherit;
+  outline: 3px solid rgba(37, 99, 235, 0.15);
+}
+
+.edit-task,
+.save-task,
+.cancel-task {
+  height: 36px;
+  padding: 0 8px;
+  background: transparent;
+  color: #475569;
+  font-size: 0.85rem;
+}
+
+.edit-task:hover,
+.edit-task:focus-visible,
+.save-task:hover,
+.save-task:focus-visible,
+.cancel-task:hover,
+.cancel-task:focus-visible {
+  background: #e2e8f0;
+  outline: none;
+}
+
+.save-task {
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+.cancel-task {
+  color: #64748b;
+}
+
 .delete-task {
   width: 36px;
   height: 36px;
